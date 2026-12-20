@@ -23,11 +23,6 @@ const residentSchema = new mongoose.Schema({
 residentSchema.index({towerId:1,flat:1 },{ unique: true });
 const Resident = mongoose.model('Resident',residentSchema);
 
-/**  Waits until every unique index exists, so a second start's seed finds them in place. */
-async function ready() {
-    await Promise.all([Tower.init(), Door.init(), Resident.init()]);
-    }
-
 function towerExists(code){
   return Tower.exists({code});
 }
@@ -47,5 +42,27 @@ function door(towerId,no){
     return Door.findOne({towerId,no}).lean();
 }
 
-module.exports= {ready, towerExists, addTower, doorsOf, door};
+function residentExists(towerId, flat, session) {
+  return Resident.exists({ towerId, flat }).session(session);
+}
 
+/** The free door of exactly this size with the lowest number, or null. */
+function lowestFree(towerId, sizeClass, session) {
+  return Door.findOne({ towerId, sizeClass, currentParcelId: null }).sort({ no: 1 }).session(session).lean();
+}
+
+/** The size classes that still have at least one free door, small to large. */
+async function freeSizes(towerId, session) {
+  const freeDoors = await Door.find({ towerId, currentParcelId: null }, { sizeClass: 1, _id: 0 })
+    .session(session)
+    .lean();
+  const sizes = new Set(freeDoors.map((d) => d.sizeClass));
+  return ['S', 'M', 'L'].filter((size) => sizes.has(size));
+}
+
+
+async function hold(towerId, no, parcelId, session) {
+  await Door.updateOne({ towerId, no }, { $set: { currentParcelId: parcelId } }, { session });
+}
+
+module.exports= {towerExists, addTower, doorsOf, door, residentExists, lowestFree, freeSizes, hold};
