@@ -65,4 +65,9 @@ async function hold(towerId, no, parcelId, session) {
   await Door.updateOne({ towerId, no }, { $set: { currentParcelId: parcelId } }, { session });
 }
 
-module.exports= {towerExists, addTower, doorsOf, door, residentExists, lowestFree, freeSizes, hold};
+async function release(towerId, no, session) {
+  await Door.updateOne({ towerId, no }, { $set: { currentParcelId: null } }, { session });
+}
+
+module.exports= {towerExists, addTower, doorsOf, door, residentExists, lowestFree, freeSizes, hold, release};
+
