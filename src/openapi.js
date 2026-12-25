@@ -3,7 +3,21 @@ const doors = require('./doors/docs');
 const drops = require('./drops/docs');
 const pickups = require('./pickups/docs');
 const parcels = require('./parcels/docs');
-const { ok } = require('./docs');
+const { ok, refusal, problem } = require('./docs');
+
+const health = {
+  '/healthz': {
+    get: {
+      tags: ['health'],
+      summary: 'Up, and the database answers',
+      responses: {
+        200: ok('The app and its database are up', { status: 'ok' }),
+        503: refusal('The database cannot be reached',
+          problem(503, '/errors/unavailable', 'Unavailable', 'The database cannot be reached', '/healthz')),
+      },
+    },
+  },
+};
 
 const settings = {
   '/settings': {
@@ -14,6 +28,7 @@ const settings = {
     },
   },
 };
+
 /** The OpenAPI 3 document, put together from each feature's own description. */
 const document = {
   openapi: '3.0.3',
@@ -24,8 +39,9 @@ const document = {
     { name: 'pickups', description: 'A resident collects with a code' },
     { name: 'parcels', description: 'One parcel and its history' },
     { name: 'settings', description: 'What the app was started with' },
+    { name: 'health', description: 'Whether the app is up' },
   ],
-  paths: { ...doors.paths, ...drops.paths, ...pickups.paths, ...parcels.paths, ...settings },
+  paths: { ...doors.paths, ...drops.paths, ...pickups.paths, ...parcels.paths, ...settings, ...health },
 };
 
 module.exports = { document };

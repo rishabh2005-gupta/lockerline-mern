@@ -81,7 +81,13 @@ class CodeUsed extends DomainError{
      }
   }
 
+class Unavailable extends DomainError{
+  constructor(){
+    super(503,'/errors/unavailable','Unavailable','The database cannot be reached');
+  }
+}
+
 module.exports = {
     DomainError, ValidationError, NoSuchTower, NoSuchDoor,NoSuchFlat, NoDoorFree,NoSuchParcel, NoSuchCode, CodeExpired,
-    CodeUsed,
+    CodeUsed,Unavailable,
 };
