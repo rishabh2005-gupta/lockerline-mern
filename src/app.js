@@ -27,11 +27,12 @@ function createApp({ settings, clock }) {
   const pickups = makePickupService({
     parcels: parcelRepository, doors: doorRepository, events: eventRepository, settings, clock, inTransaction,
   });
-
   app.use(express.json());
   app.use(makeDoorRouter(doors));
   app.use(makeDropRouter(drops));
   app.get('/openapi.json', (req, res) => res.json(document));
+   // The live settings, read-only: what this app was started with.
+  app.get('/settings', (req, res) => res.json({ freeWindowHours: settings.freeWindowHours, sizes: ['S', 'M', 'L'] }));
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(document));
   app.use(makeParcelRouter(parcels));
   app.use(makePickupRouter(pickups));

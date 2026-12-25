@@ -3,7 +3,17 @@ const doors = require('./doors/docs');
 const drops = require('./drops/docs');
 const pickups = require('./pickups/docs');
 const parcels = require('./parcels/docs');
+const { ok } = require('./docs');
 
+const settings = {
+  '/settings': {
+    get: {
+      tags: ['settings'],
+      summary: 'The live settings, read-only',
+      responses: { 200: ok('Current settings', { freeWindowHours: 48, sizes: ['S', 'M', 'L'] }) },
+    },
+  },
+};
 /** The OpenAPI 3 document, put together from each feature's own description. */
 const document = {
   openapi: '3.0.3',
@@ -13,8 +23,9 @@ const document = {
     { name: 'drops', description: 'A courier leaves a parcel' },
     { name: 'pickups', description: 'A resident collects with a code' },
     { name: 'parcels', description: 'One parcel and its history' },
+    { name: 'settings', description: 'What the app was started with' },
   ],
-  paths: { ...doors.paths, ...drops.paths, ...pickups.paths, ...parcels.paths },
+  paths: { ...doors.paths, ...drops.paths, ...pickups.paths, ...parcels.paths, ...settings },
 };
 
 module.exports = { document };
